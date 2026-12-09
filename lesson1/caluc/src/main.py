@@ -1,4 +1,5 @@
 from dataclasses import field
+import math
 
 import flet as ft
 
@@ -27,6 +28,12 @@ class ExtraActionButton(CalcButton):
 
 
 @ft.control
+class ScientificButton(CalcButton):
+    bgcolor: ft.Colors = ft.Colors.WHITE_12
+    color: ft.Colors = ft.Colors.WHITE
+
+
+@ft.control
 class CalculatorApp(ft.Container):
     def init(self):
         self.reset()
@@ -41,6 +48,15 @@ class CalculatorApp(ft.Container):
                 ft.Row(
                     controls=[self.result],
                     alignment=ft.MainAxisAlignment.END,
+                ),
+                ft.Row(
+                    controls=[
+                        ScientificButton(content="sin", on_click=self.button_clicked),
+                        ScientificButton(content="cos", on_click=self.button_clicked),
+                        ScientificButton(content="tan", on_click=self.button_clicked),
+                        ScientificButton(content="log", on_click=self.button_clicked),
+                        ScientificButton(content="e^x", on_click=self.button_clicked),
+                    ]
                 ),
                 ft.Row(
                     controls=[
@@ -130,6 +146,12 @@ class CalculatorApp(ft.Container):
                     self.format_number(abs(float(self.result.value)))
                 )
 
+        elif data in ("sin", "cos", "tan", "log", "e^x"):
+            self.result.value = self.calculate_scientific(
+                float(self.result.value), data
+            )
+            self.new_operand = True
+
         self.update()
 
     def format_number(self, num):
@@ -154,6 +176,25 @@ class CalculatorApp(ft.Container):
             else:
                 return self.format_number(operand1 / operand2)
 
+    def calculate_scientific(self, x, func):
+        try:
+            if func == "sin":
+                res = math.sin(x)
+            elif func == "cos":
+                res = math.cos(x)
+            elif func == "tan":
+                res = math.tan(x)
+            elif func == "log":
+                if x <= 0:
+                    return "Error"
+                res = math.log10(x)
+            elif func == "e^x":
+                res = math.exp(x)
+
+            return self.format_number(round(res, 10))
+        except (ValueError, OverflowError):
+            return "Error"
+
     def reset(self):
         self.operator = "+"
         self.operand1 = 0
@@ -162,10 +203,7 @@ class CalculatorApp(ft.Container):
 
 def main(page: ft.Page):
     page.title = "Appleの電卓のパクリ"
-    # create application instance
     calc = CalculatorApp()
-
-    # add application's root control to the page
     page.add(calc)
 
 
